@@ -59,6 +59,12 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
   advertises RGB support. The `xterm-rex` entry embedded in Rex's server binary does too.
 - Contour [parses RGB sequences][contour-rgb] in its first release, 0.1.0, before its terminfo entry
   gained `Tc`.
+- st [parses RGB sequences][st-rgb] since 0.5 (2014), and its `st-256color` default inherits
+  [`Tc`][st-tc]. Releases through 0.4.1 (2013) use the same `TERM`, but
+  [handle only indexed color][st-old] after SGR 38 and then read the RGB values as separate
+  attributes. st reports no version, so the two cannot be told apart. The detector accepts being
+  wrong for those releases because reporting `Unknown` would withhold a correct answer from every
+  release since.
 - Alacritty's plain `alacritty` entry does not include `Tc`, but Alacritty has
   [set `COLORTERM=truecolor`][alacritty-color] since 0.2.1.
 - mintty [parses RGB sequences][mintty-color] in every tagged release since 2.0.1 (2015). It first
@@ -82,6 +88,9 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
 [iterm-version]: https://github.com/gnachman/iTerm2/blob/v2.9.20160422/sources/PTYSession.m#L1317-L1319
 [mintty-color]: https://github.com/mintty/mintty/commit/8e1f4c260b5e1b3311caf10e826d87c85b3c9433
 [mintty-program]: https://github.com/mintty/mintty/commit/13e03acdda27e4ed9ed086bde141d39a62117dab
+[st-old]: https://git.suckless.org/st/commit/8dde8cde41caa311718d2b990ea3356272ee25ee.html
+[st-rgb]: https://git.suckless.org/st/file/st.c.html
+[st-tc]: https://git.suckless.org/st/file/st.info.html
 [tmux-env]: https://github.com/tmux/tmux/blob/3.6/environ.c
 [wt-color]: https://github.com/termstandard/colors
 
