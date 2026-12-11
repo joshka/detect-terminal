@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::detect::term_kind;
 use crate::{DetectionSource, MultiplexerKind, TerminalInfo, TerminalKind};
 
 /// First Apple Terminal build reported to render RGB sequences, from macOS 26.0 (Tahoe).
@@ -228,12 +229,35 @@ pub(crate) fn infer_color(info: &TerminalInfo) -> ColorInfo {
         return ColorInfo::from_env(ColorSupport::TrueColor, &["COLORTERM"]);
     }
 
+    if term_implies_truecolor(info) {
+        return ColorInfo::from_env(ColorSupport::TrueColor, &["TERM"]);
+    }
+
     // An Apple Terminal of unknown age cannot be assumed to honor a configured `TERM`.
     let term = info.term.as_deref().unwrap_or_default();
     if !is_apple && term.to_ascii_lowercase().ends_with("-direct") {
         return ColorInfo::from_env(ColorSupport::TrueColor, &["TERM"]);
     }
     ColorInfo::unknown()
+}
+
+/// Whether `TERM` names the detected application, and that application accepts RGB.
+///
+/// SSH forwards `TERM` but not usually `COLORTERM`, so this is often the only color hint on a
+/// remote host. Requiring the same kind avoids trusting a `TERM` configured in some other
+/// application. Add a kind only with evidence, as recorded in docs/terminal-environments.md.
+fn term_implies_truecolor(info: &TerminalInfo) -> bool {
+    let accepts_rgb = matches!(
+        info.kind,
+        TerminalKind::Alacritty
+            | TerminalKind::Foot
+            | TerminalKind::Ghostty
+            | TerminalKind::Kitty
+            | TerminalKind::Rex
+            | TerminalKind::Rio
+            | TerminalKind::WezTerm
+    );
+    accepts_rgb && info.term.as_deref().and_then(term_kind) == Some(info.kind)
 }
 
 /// Whether the detected tmux supplied the program hints and is known to accept RGB.
@@ -380,12 +404,47 @@ mod tests {
         assert_eq!(color(&[(key, value)]), expected);
     }
 
+    /// SSH commonly forwards `TERM` alone.
+    #[rstest]
+    #[case("xterm-ghostty")]
+    #[case("xterm-kitty")]
+    #[case("xterm-rex")]
+    #[case("xterm-rio")]
+    #[case("rio")]
+    #[case("alacritty")]
+    #[case("foot")]
+    #[case("foot-extra")]
+    #[case("wezterm")]
+    fn application_term_implies_truecolor(#[case] term: &str) {
+        let expected = ColorInfo::from_env(ColorSupport::TrueColor, &["TERM"]);
+        assert_eq!(color(&[("TERM", term)]), expected);
+        for multiplexer in ["TMUX", "ZELLIJ", "STY"] {
+            let pairs = [("TERM", term), (multiplexer, "session")];
+            assert_eq!(color(&pairs), ColorInfo::unknown());
+        }
+    }
+
+    #[rstest]
+    #[case::other_program("TERM_PROGRAM", "Hyper", "xterm-kitty")]
+    #[case::old_iterm2("TERM_PROGRAM", "iTerm.app", "alacritty")]
+    #[case::other_marker("KITTY_WINDOW_ID", "1", "alacritty")]
+    #[case::generic_term("TERM_PROGRAM", "ghostty", "xterm-256color")]
+    fn application_term_must_match_the_detected_terminal(
+        #[case] key: &str,
+        #[case] value: &str,
+        #[case] term: &str,
+    ) {
+        assert_eq!(color(&[(key, value), ("TERM", term)]), ColorInfo::unknown());
+    }
+
     #[rstest]
     #[case("COLORTERM", "")]
     #[case("COLORTERM", "1")]
     #[case("COLORTERM", "not-truecolor")]
     #[case("TERM", "xterm-256color")]
     #[case("TERM", "xterm-indirect")]
+    #[case("TERM", "st-256color")]
+    #[case("TERM", "rxvt-unicode-256color")]
     fn weak_hints_are_unknown(#[case] key: &str, #[case] value: &str) {
         assert_eq!(color(&[(key, value)]), ColorInfo::unknown());
     }

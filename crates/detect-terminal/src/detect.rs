@@ -257,7 +257,7 @@ fn program_kind(program: &str) -> Option<TerminalKind> {
 }
 
 /// Recognize terminfo names at family boundaries rather than arbitrary substrings.
-fn term_kind(term: &str) -> Option<TerminalKind> {
+pub(crate) fn term_kind(term: &str) -> Option<TerminalKind> {
     let term = term.to_ascii_lowercase();
     for (name, kind) in [
         ("xterm-kitty", TerminalKind::Kitty),

@@ -53,9 +53,20 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
   [sets `COLORTERM=truecolor`][tmux-env]. Local checks of 3.2, 3.3a, 3.4, 3.5a, and 3.8 with
   simulated outer environments passed RGB through for Ghostty and converted it to indexed color for
   a plain `xterm-256color` client.
+- The terminfo entries for [foot][foot-tc], [Ghostty][ghostty-tc], [Kitty][kitty-tc], [Rio][rio-tc],
+  and [WezTerm][wez-tc] include `Tc`, the extension that advertises RGB support. The `xterm-rex`
+  entry embedded in Rex's server binary does too.
+- Alacritty's plain `alacritty` entry does not include `Tc`, but Alacritty has
+  [set `COLORTERM=truecolor`][alacritty-color] since 0.2.1.
 - The termstandard list says Windows Terminal supports [24-bit color][wt-color].
 - The same list says iTerm2 has supported RGB [since version 3][iterm-color].
 
+[alacritty-color]: https://github.com/alacritty/alacritty/blob/3eb15387addf2861e07fbc02c3aa628725199333/CHANGELOG.md#version-021
+[foot-tc]: https://codeberg.org/dnkl/foot/src/commit/87aac8708d56e53919d8e2a79318293233a49b01/foot.info
+[ghostty-tc]: https://github.com/ghostty-org/ghostty/blob/358818ebddb9e4d0bcfb16fb2d3f559cb7c70257/src/terminfo/ghostty.zig#L68-L71
+[kitty-tc]: https://github.com/kovidgoyal/kitty/blob/47caef8823e8ac32653eba950121a6a6104f3f79/kitty/terminfo.py#L57-L58
+[rio-tc]: https://github.com/raphamorim/rio/blob/353efbccb8e19ac38a340d295027ab119c9163f9/misc/rio.terminfo
+[wez-tc]: https://github.com/wezterm/wezterm/blob/01821526971234923bc13a67bb3296556b56260f/termwiz/data/wezterm.terminfo
 [iterm-color]: https://github.com/termstandard/colors
 [tmux-env]: https://github.com/tmux/tmux/blob/3.6/environ.c
 [wt-color]: https://github.com/termstandard/colors
