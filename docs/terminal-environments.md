@@ -58,6 +58,9 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
   entry embedded in Rex's server binary does too.
 - Alacritty's plain `alacritty` entry does not include `Tc`, but Alacritty has
   [set `COLORTERM=truecolor`][alacritty-color] since 0.2.1.
+- mintty [parses RGB sequences][mintty-color] in every tagged release since 2.0.1 (2015). It first
+  [set `TERM_PROGRAM`][mintty-program] in 3.1.5 (2020), so any mintty identified by that marker
+  supports RGB.
 - The termstandard list says Windows Terminal supports [24-bit color][wt-color].
 - The same list says iTerm2 has supported RGB [since version 3][iterm-color].
 
@@ -68,6 +71,8 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
 [rio-tc]: https://github.com/raphamorim/rio/blob/353efbccb8e19ac38a340d295027ab119c9163f9/misc/rio.terminfo
 [wez-tc]: https://github.com/wezterm/wezterm/blob/01821526971234923bc13a67bb3296556b56260f/termwiz/data/wezterm.terminfo
 [iterm-color]: https://github.com/termstandard/colors
+[mintty-color]: https://github.com/mintty/mintty/commit/8e1f4c260b5e1b3311caf10e826d87c85b3c9433
+[mintty-program]: https://github.com/mintty/mintty/commit/13e03acdda27e4ed9ed086bde141d39a62117dab
 [tmux-env]: https://github.com/tmux/tmux/blob/3.6/environ.c
 [wt-color]: https://github.com/termstandard/colors
 
