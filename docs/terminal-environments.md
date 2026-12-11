@@ -18,6 +18,7 @@ They are not captures from a running Windows or Linux machine. Source links are 
 | ConEmu           | [environment][conemu]    | `ConEmuPID`              |
 | Cmder            | [launcher][cmder-launch] | `CMDER_ROOT`             |
 | mintty           | [child][mintty-child]    | `TERM_PROGRAM=mintty`    |
+| Contour          | [config][contour-env]    | `TERM_PROGRAM=contour`   |
 | Orca             | [PTY][orca-env]          | `TERM_PROGRAM=Orca`      |
 | Rex              | Recorded session         | `TERM_PROGRAM=rex`       |
 | Zed              | [terminal][zed-env]      | `TERM_PROGRAM=zed`       |
@@ -53,15 +54,19 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
   [sets `COLORTERM=truecolor`][tmux-env]. Local checks of 3.2, 3.3a, 3.4, 3.5a, and 3.8 with
   simulated outer environments passed RGB through for Ghostty and converted it to indexed color for
   a plain `xterm-256color` client.
-- The terminfo entries for [foot][foot-tc], [Ghostty][ghostty-tc], [Kitty][kitty-tc], [Rio][rio-tc],
-  and [WezTerm][wez-tc] include `Tc`, the extension that advertises RGB support. The `xterm-rex`
-  entry embedded in Rex's server binary does too.
+- The terminfo entries for [Contour][contour-tc], [foot][foot-tc], [Ghostty][ghostty-tc],
+  [Kitty][kitty-tc], [Rio][rio-tc], and [WezTerm][wez-tc] include `Tc`, the extension that
+  advertises RGB support. The `xterm-rex` entry embedded in Rex's server binary does too.
+- Contour [parses RGB sequences][contour-rgb] in its first release, 0.1.0, before its terminfo entry
+  gained `Tc`.
 - Alacritty's plain `alacritty` entry does not include `Tc`, but Alacritty has
   [set `COLORTERM=truecolor`][alacritty-color] since 0.2.1.
 - The termstandard list says Windows Terminal supports [24-bit color][wt-color].
 - The same list says iTerm2 has supported RGB [since version 3][iterm-color].
 
 [alacritty-color]: https://github.com/alacritty/alacritty/blob/3eb15387addf2861e07fbc02c3aa628725199333/CHANGELOG.md#version-021
+[contour-rgb]: https://github.com/contour-terminal/contour/blob/v0.1.0/src/terminal/Sequencer.cpp#L208
+[contour-tc]: https://github.com/contour-terminal/contour/blob/6adc5717cd2aa64a9c3efff6b8599dd1b5b501c7/src/vtbackend/vt/Capabilities.cpp#L65
 [foot-tc]: https://codeberg.org/dnkl/foot/src/commit/87aac8708d56e53919d8e2a79318293233a49b01/foot.info
 [ghostty-tc]: https://github.com/ghostty-org/ghostty/blob/358818ebddb9e4d0bcfb16fb2d3f559cb7c70257/src/terminfo/ghostty.zig#L68-L71
 [kitty-tc]: https://github.com/kovidgoyal/kitty/blob/47caef8823e8ac32653eba950121a6a6104f3f79/kitty/terminfo.py#L57-L58
@@ -164,6 +169,12 @@ Its [child setup][mintty-child] sets configured `TERM`, `TERM_PROGRAM=mintty`, a
 `TERM_PROGRAM_VERSION`. The fixture selects mintty from the program marker. The source cautions that
 environment identity can be unreliable.
 
+## Contour
+
+Its [default settings][contour-env] set `TERM_PROGRAM=contour` and `TERM_PROGRAM_VERSION`, replacing
+inherited values. `COLORTERM=truecolor` and `TERM` are set unless configured; `TERM` is `contour`
+when that terminfo entry is installed and otherwise usually `xterm-256color`.
+
 ## Orca and Zed
 
 Both applications set `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`, `TERM=xterm-256color`, and
@@ -223,6 +234,7 @@ every terminal version or launch route configures its environment.
 [wez-term]: https://wezterm.org/config/lua/config/term.html
 [wez-record]: https://github.com/wezterm/wezterm/blob/01821526971234923bc13a67bb3296556b56260f/wezterm/src/asciicast.rs#L61-L69
 [zellij-env]: https://github.com/zellij-org/zellij/blob/34193e2753feaa30971fa67b1953683d7bf83788/zellij-utils/src/envs.rs
+[contour-env]: https://github.com/contour-terminal/contour/blob/6adc5717cd2aa64a9c3efff6b8599dd1b5b501c7/src/contour/config/Config.cpp#L4829-L4881
 [orca-env]: https://github.com/stablyai/orca/blob/5ad260a3a52a054b3b6d95464d536409795ac740/src/main/providers/local-pty/local-pty-spawn-environment.ts
 [zed-env]: https://github.com/zed-industries/zed/blob/9d8742092a526bc4ed23267ffca6d72cbbd701bf/crates/terminal/src/terminal.rs#L648-L659
 [rio-term]: https://github.com/raphamorim/rio/blob/353efbccb8e19ac38a340d295027ab119c9163f9/frontends/rioterm/src/main.rs

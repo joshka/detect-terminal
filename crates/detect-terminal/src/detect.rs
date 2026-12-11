@@ -250,6 +250,7 @@ fn program_kind(program: &str) -> Option<TerminalKind> {
         "orca" => TerminalKind::Orca,
         "zed" => TerminalKind::Zed,
         "mintty" => TerminalKind::Mintty,
+        "contour" => TerminalKind::Contour,
         "windows_terminal" => TerminalKind::WindowsTerminal,
         "windowsterminal" => TerminalKind::WindowsTerminal,
         _ => return None,
@@ -267,6 +268,7 @@ pub(crate) fn term_kind(term: &str) -> Option<TerminalKind> {
         ("xterm-rio", TerminalKind::Rio),
         ("wezterm", TerminalKind::WezTerm),
         ("alacritty", TerminalKind::Alacritty),
+        ("contour", TerminalKind::Contour),
         ("foot", TerminalKind::Foot),
         ("st", TerminalKind::St),
         ("rio", TerminalKind::Rio),
@@ -329,6 +331,7 @@ mod tests {
     #[case("Orca", TerminalKind::Orca)]
     #[case("zed", TerminalKind::Zed)]
     #[case("mintty", TerminalKind::Mintty)]
+    #[case("contour", TerminalKind::Contour)]
     #[case("Windows_Terminal", TerminalKind::WindowsTerminal)]
     #[case("GHOSTTY", TerminalKind::Ghostty)]
     fn program_marker_wins_over_other_hints(#[case] program: &str, #[case] kind: TerminalKind) {
@@ -456,6 +459,12 @@ mod tests {
         &[("TERM_PROGRAM", "mintty"), ("TERM_PROGRAM_VERSION", "3.7.0"),
           ("TERM", "xterm")],
         TerminalKind::Mintty,
+        "TERM_PROGRAM"
+    )]
+    #[case(
+        &[("TERMINAL_NAME", "contour"), ("TERM", "contour"), ("COLORTERM", "truecolor"),
+          ("TERM_PROGRAM", "contour"), ("TERM_PROGRAM_VERSION", "0.6.1")],
+        TerminalKind::Contour,
         "TERM_PROGRAM"
     )]
     fn upstream_launch_environments_select_the_product(
