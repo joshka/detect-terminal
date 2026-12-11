@@ -17,6 +17,11 @@ const APPLE_FIRST_TRUECOLOR_BUILD: u32 = 464;
 /// first set it already accept RGB.
 const ITERM2_FIRST_TRUECOLOR_MAJOR: u32 = 2;
 
+/// First xterm patch that renders RGB sequences directly by default.
+///
+/// Patches from 282 can accept RGB too, but substitute the nearest palette color.
+const XTERM_FIRST_TRUECOLOR_PATCH: u32 = 331;
+
 /// First tmux release that identifies itself and its version to panes.
 ///
 /// Earlier releases can also accept RGB, but their environment does not establish the version.
@@ -229,6 +234,10 @@ pub(crate) fn infer_color(info: &TerminalInfo) -> ColorInfo {
         return ColorInfo::from_env(ColorSupport::TrueColor, &keys);
     }
 
+    if xterm_patch(info).is_some_and(|patch| patch >= XTERM_FIRST_TRUECOLOR_PATCH) {
+        return ColorInfo::from_env(ColorSupport::TrueColor, &["XTERM_VERSION"]);
+    }
+
     let advertises_truecolor = info.colorterm.as_deref().is_some_and(|value| {
         value.eq_ignore_ascii_case("truecolor") || value.eq_ignore_ascii_case("24bit")
     });
@@ -305,6 +314,18 @@ fn tmux_accepts_truecolor(info: &TerminalInfo) -> bool {
         && version_is_from_env
         && info.term.as_deref() != Some("dumb")
         && version.is_some_and(|version| version >= TMUX_FIRST_IDENTIFIED)
+}
+
+/// Patch number from `XTERM_VERSION`, when that variable identified the terminal.
+///
+/// The value is a vendor name and patch, such as `XTerm(414)`. Vendors can change the name.
+fn xterm_patch(info: &TerminalInfo) -> Option<u32> {
+    let marker = info
+        .identifiers
+        .iter()
+        .find(|identifier| identifier.key == "XTERM_VERSION")?;
+    let (_, patch) = marker.value.strip_suffix(')')?.rsplit_once('(')?;
+    patch.parse().ok()
 }
 
 /// Parse a tmux release such as `3.6a`; development versions such as `next-3.7` are not releases.
@@ -566,6 +587,36 @@ mod tests {
             _ => &[],
         };
         assert_eq!(color(&pairs), ColorInfo::from_env(support, keys));
+    }
+
+    #[rstest]
+    #[case("XTerm(330)", ColorSupport::Unknown)]
+    #[case("XTerm(331)", ColorSupport::TrueColor)]
+    #[case("XTerm(414)", ColorSupport::TrueColor)]
+    #[case("Vendor (build 2)(414)", ColorSupport::TrueColor)]
+    #[case("XTerm", ColorSupport::Unknown)]
+    #[case("XTerm()", ColorSupport::Unknown)]
+    #[case("XTerm(414", ColorSupport::Unknown)]
+    #[case("414", ColorSupport::Unknown)]
+    fn xterm_support_depends_on_its_patch(#[case] version: &str, #[case] support: ColorSupport) {
+        let pairs = [("XTERM_VERSION", version), ("TERM", "xterm-256color")];
+        let keys: &[&str] = match support {
+            ColorSupport::TrueColor => &["XTERM_VERSION"],
+            _ => &[],
+        };
+        assert_eq!(color(&pairs), ColorInfo::from_env(support, keys));
+    }
+
+    /// A terminal started from xterm inherits its version.
+    #[rstest]
+    #[case("TERM_PROGRAM", "Hyper")]
+    #[case("TERM_PROGRAM", "NewTerminal")]
+    #[case("KONSOLE_VERSION", "250800")]
+    #[case("TMUX", "session")]
+    #[case("TERM", "dumb")]
+    fn inherited_xterm_version_is_not_color_evidence(#[case] key: &str, #[case] value: &str) {
+        let pairs = [("XTERM_VERSION", "XTerm(414)"), (key, value)];
+        assert_eq!(color(&pairs), ColorInfo::unknown());
     }
 
     #[rstest]

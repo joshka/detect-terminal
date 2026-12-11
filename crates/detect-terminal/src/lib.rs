@@ -150,7 +150,8 @@
 //! 3. Apple Terminal builds before 464 yield [`Ansi256`](ColorSupport::Ansi256); build 464 (macOS
 //!    26.0 Tahoe) and later yield `TrueColor`. A dotted build uses its leading integer. A parsed
 //!    build overrides `COLORTERM`.
-//! 4. mintty, Windows Terminal, or iTerm2 reporting version 2 or later, yields `TrueColor`.
+//! 4. mintty, Windows Terminal, iTerm2 reporting version 2 or later, or xterm reporting patch 331
+//!    or later in `XTERM_VERSION`, yields `TrueColor`.
 //! 5. `COLORTERM` of `truecolor` or `24bit` yields `TrueColor`.
 //! 6. `TERM` naming Alacritty, Contour, foot, Ghostty, Kitty, Rex, Rio, st, or WezTerm yields
 //!    `TrueColor` when that application is also the detected terminal. This covers SSH sessions,
@@ -235,6 +236,13 @@
 //! `TERM=st` and `TERM=st-256color` yield [`TrueColor`](ColorSupport::TrueColor), which is wrong
 //! for st 0.4.1 (2013) and earlier. Those releases use the same `TERM`, report no version, and can
 //! misread RGB sequences as other text attributes. The rule favors every release since 0.5 (2014).
+//!
+//! ## xterm
+//!
+//! `XTERM_VERSION` yields [`TrueColor`](ColorSupport::TrueColor) from patch 331 (2017), although
+//! xterm can be built or configured without direct color. It then shows the nearest palette color
+//! instead. xterm does not set `COLORTERM`, and the version is usually lost over SSH, leaving only
+//! the shared `TERM` and [`Unknown`](ColorSupport::Unknown) support.
 //!
 //! ## Tilix
 //!

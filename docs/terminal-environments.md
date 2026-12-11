@@ -67,6 +67,11 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
   attributes. st reports no version, so the two cannot be told apart. The detector accepts being
   wrong for those releases because reporting `Unknown` would withhold a correct answer from every
   release since.
+- xterm [renders RGB directly][xterm-direct] since patch 331 (2017), where its `directColor`
+  resource and [build option][xterm-build] default to on. With either off, it uses the nearest
+  palette color. It has [set `XTERM_VERSION`][xterm-version] since patch 202 (2005). In a local
+  check of patch 407, a color query returned the exact RGB value sent, or a palette index with
+  `directColor` off. An inherited `COLORTERM` did not reach its shell.
 - The Linux console [parses indexed and RGB sequences][linux-color] but reduces them to 16 colors.
 - Alacritty's plain `alacritty` entry does not include `Tc`, but Alacritty has
   [set `COLORTERM=truecolor`][alacritty-color] since 0.2.1.
@@ -96,6 +101,9 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
 [st-rgb]: https://git.suckless.org/st/file/st.c.html
 [st-tc]: https://git.suckless.org/st/file/st.info.html
 [tmux-env]: https://github.com/tmux/tmux/blob/3.6/environ.c
+[xterm-build]: https://github.com/ThomasDickey/xterm-snapshots/blob/xterm-331/configure.in#L455
+[xterm-direct]: https://github.com/ThomasDickey/xterm-snapshots/blob/xterm-331/charproc.c#L1824
+[xterm-version]: https://github.com/ThomasDickey/xterm-snapshots/blob/xterm-331/main.c#L4381
 [wt-color]: https://github.com/termstandard/colors
 
 ## Windows Terminal
