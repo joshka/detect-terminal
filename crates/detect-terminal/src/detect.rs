@@ -57,8 +57,8 @@ pub fn detect_from_env(env: &EnvMap) -> TerminalInfo {
 ///
 /// let env = std::env::vars_os().collect();
 /// let options = DetectOptions {
-///     allow_commands: false,
 ///     capture_env_subset: false,
+///     ..DetectOptions::default()
 /// };
 /// let info = detect_with_options(&env, options);
 /// assert!(info.command_probes.is_empty());

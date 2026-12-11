@@ -209,6 +209,7 @@ impl fmt::Display for TerminalKind {
 /// An environment key and value that identified the terminal.
 ///
 /// Command-derived matches have a [`DetectionSource::Command`] and no environment identifier.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Identifier {
     /// Name of the matching variable, using the detector's canonical spelling.

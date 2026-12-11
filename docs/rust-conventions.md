@@ -12,8 +12,10 @@ valuable here than a generic rule engine.
   only duplicate fields before immediately copying them into a result.
 - Keep side effects visible. Use named commands and explicit execution; reuse gathered metadata
   rather than repeating a probe in a fallback path.
-- Public enums that may gain supported products are non-exhaustive. Document unknown and partial
-  results so callers can degrade gracefully.
+- Public enums that may gain supported products are non-exhaustive, as are result structs, which
+  callers read but do not construct. Leave the attribute off structs that callers build with a
+  literal, such as `DetectOptions`, because it forbids `..Default::default()` too. Document unknown
+  and partial results so callers can degrade gracefully.
 - Preserve the library's dependency-free runtime unless a dependency solves a demonstrated need. Use
   the widest honest compatible requirements, and refresh the lockfile without raising minimums
   merely to match the latest release. Review incompatible dependency changes separately.
