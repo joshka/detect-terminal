@@ -209,7 +209,11 @@ pub(crate) fn infer_color(info: &TerminalInfo) -> ColorInfo {
         return ColorInfo::from_env(support, &keys);
     }
 
-    if info.kind == TerminalKind::WindowsTerminal {
+    // Every mintty release that sets `TERM_PROGRAM`, its only marker, accepts RGB.
+    if matches!(
+        info.kind,
+        TerminalKind::Mintty | TerminalKind::WindowsTerminal
+    ) {
         return ColorInfo {
             support: ColorSupport::TrueColor,
             inferred_via: info.detected_via.clone(),
@@ -498,7 +502,8 @@ mod tests {
     #[rstest]
     #[case("WT_SESSION", "session")]
     #[case("TERM_PROGRAM", "WindowsTerminal")]
-    fn windows_terminal_reuses_identity_evidence(#[case] key: &str, #[case] value: &str) {
+    #[case("TERM_PROGRAM", "mintty")]
+    fn product_support_reuses_identity_evidence(#[case] key: &str, #[case] value: &str) {
         let expected = ColorInfo::from_env(ColorSupport::TrueColor, &[key]);
         assert_eq!(color(&[(key, value)]), expected);
     }
@@ -523,9 +528,10 @@ mod tests {
     #[rstest]
     #[case("TMUX", "session")]
     #[case("TERM", "dumb")]
-    fn windows_terminal_hint_can_be_inherited(#[case] key: &str, #[case] value: &str) {
-        let pairs = [("WT_SESSION", "session"), (key, value)];
-        assert_eq!(color(&pairs), ColorInfo::unknown());
+    fn product_hints_can_be_inherited(#[case] key: &str, #[case] value: &str) {
+        for marker in [("WT_SESSION", "session"), ("TERM_PROGRAM", "mintty")] {
+            assert_eq!(color(&[marker, (key, value)]), ColorInfo::unknown());
+        }
     }
 
     #[test]
