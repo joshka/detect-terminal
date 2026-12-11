@@ -77,6 +77,7 @@ impl fmt::Display for MultiplexerKind {
 /// [`TerminalInfo::command_probes`]: crate::TerminalInfo::command_probes
 /// [`DetectOptions::allow_commands`]: crate::DetectOptions::allow_commands
 /// [`detect_with_options`]: crate::detect_with_options
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MultiplexerInfo {
     /// Multiplexer type detected from environment markers.
