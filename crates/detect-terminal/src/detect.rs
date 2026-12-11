@@ -203,6 +203,9 @@ fn program_kind(program: &str) -> Option<TerminalKind> {
         "warpterminal" => TerminalKind::Warp,
         "ghostty" => TerminalKind::Ghostty,
         "rio" => TerminalKind::Rio,
+        "rex" => TerminalKind::Rex,
+        "orca" => TerminalKind::Orca,
+        "zed" => TerminalKind::Zed,
         "mintty" => TerminalKind::Mintty,
         "windows_terminal" => TerminalKind::WindowsTerminal,
         "windowsterminal" => TerminalKind::WindowsTerminal,
@@ -217,6 +220,9 @@ fn term_kind(term: &str) -> Option<TerminalKind> {
         ("xterm-kitty", TerminalKind::Kitty),
         ("xterm-ghostty", TerminalKind::Ghostty),
         ("ghostty", TerminalKind::Ghostty),
+        ("xterm-rex", TerminalKind::Rex),
+        ("xterm-rio", TerminalKind::Rio),
+        ("wezterm", TerminalKind::WezTerm),
         ("alacritty", TerminalKind::Alacritty),
         ("foot", TerminalKind::Foot),
         ("st", TerminalKind::St),
@@ -276,6 +282,9 @@ mod tests {
     #[case("ghostty", TerminalKind::Ghostty)]
     #[case("rio", TerminalKind::Rio)]
     #[case("RIO", TerminalKind::Rio)]
+    #[case("rex", TerminalKind::Rex)]
+    #[case("Orca", TerminalKind::Orca)]
+    #[case("zed", TerminalKind::Zed)]
     #[case("mintty", TerminalKind::Mintty)]
     #[case("Windows_Terminal", TerminalKind::WindowsTerminal)]
     #[case("GHOSTTY", TerminalKind::Ghostty)]
@@ -420,6 +429,21 @@ mod tests {
         assert_eq!(info.identifiers[0].key, marker);
     }
 
+    /// `REX_*` variables describe a Rex session, which applications started inside it inherit.
+    #[test]
+    fn inherited_rex_session_does_not_identify_the_terminal() {
+        let info = detect_from_env(&env(&[
+            (
+                "REX_SESSION",
+                "session:01a262e1-3e1a-71c1-820d-a5f960fc7657",
+            ),
+            ("REX_BLOCK", "block:01a262e1-3e1a-7530-8ea6-420aac4843a4"),
+            ("TERM", "xterm-kitty"),
+        ]));
+        assert_eq!(info.kind, TerminalKind::Kitty);
+        assert!(!info.raw_env_subset.contains_key("REX_SESSION"));
+    }
+
     #[test]
     fn windows_terminal_accepts_common_profile_program_spelling() {
         let info = detect_from_env(&env(&[("TERM_PROGRAM", "WindowsTerminal")]));
@@ -487,6 +511,12 @@ mod tests {
     #[case("xterm-256color", TerminalKind::Xterm)]
     #[case("rio", TerminalKind::Rio)]
     #[case("rio-256color", TerminalKind::Rio)]
+    #[case("xterm-rio", TerminalKind::Rio)]
+    #[case("xterm-rex", TerminalKind::Rex)]
+    #[case("wezterm", TerminalKind::WezTerm)]
+    #[case("wezterminal", TerminalKind::Unknown)]
+    #[case("xterm-rexx", TerminalKind::Xterm)]
+    #[case("rex", TerminalKind::Unknown)]
     #[case("riot", TerminalKind::Unknown)]
     #[case("not-rio", TerminalKind::Unknown)]
     #[case("stupid", TerminalKind::Unknown)]

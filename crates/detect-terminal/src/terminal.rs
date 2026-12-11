@@ -95,8 +95,18 @@ pub enum TerminalKind {
     Mintty,
     /// Rio terminal emulator. <https://rioterm.com>
     ///
-    /// Markers: `TERM_PROGRAM=rio`, `TERM=rio`.
+    /// Markers: `TERM_PROGRAM=rio`, `TERM=xterm-rio`, `TERM=rio`.
     Rio,
+    /// Orca integrated terminal. <https://github.com/stablyai/orca>
+    ///
+    /// Markers: `TERM_PROGRAM=Orca`.
+    Orca,
+    /// Rex terminal. <https://www.superlogical.com/rex>
+    ///
+    /// Markers: `TERM_PROGRAM=rex`, `TERM=xterm-rex`.
+    /// `REX_SESSION` and other `REX_*` variables are not markers, as nested applications can
+    /// inherit them.
+    Rex,
     /// rxvt-unicode terminal emulator. <https://software.schmorp.de/pkg/rxvt-unicode.html>
     ///
     /// Markers: `RXVT_SOCKET`, `RXVT_TERM`, `TERM=rxvt`.
@@ -133,7 +143,8 @@ pub enum TerminalKind {
     Warp,
     /// WezTerm terminal emulator. <https://wezfurlong.org/wezterm/>
     ///
-    /// Markers: `TERM_PROGRAM=WezTerm`, `WEZTERM_EXECUTABLE`, `WEZTERM_PANE`.
+    /// Markers: `TERM_PROGRAM=WezTerm`, `WEZTERM_EXECUTABLE`, `WEZTERM_PANE`,
+    /// `TERM=wezterm`. The `TERM` value is opt-in; WezTerm defaults to `xterm-256color`.
     WezTerm,
     /// Windows Terminal. <https://aka.ms/terminal>
     ///
@@ -148,6 +159,10 @@ pub enum TerminalKind {
     /// A `TERM=xterm*` match identifies an emulation family; Alacritty, foot, and other
     /// applications can use `xterm-256color`.
     Xterm,
+    /// Zed integrated terminal. <https://zed.dev>
+    ///
+    /// Markers: `TERM_PROGRAM=zed`.
+    Zed,
     /// Unknown or unsupported terminal.
     Unknown,
 }
@@ -168,6 +183,8 @@ impl fmt::Display for TerminalKind {
             TerminalKind::Kitty => "Kitty",
             TerminalKind::Konsole => "Konsole",
             TerminalKind::Mintty => "mintty",
+            TerminalKind::Orca => "Orca",
+            TerminalKind::Rex => "Rex",
             TerminalKind::Rio => "Rio",
             TerminalKind::Rxvt => "rxvt-unicode",
             TerminalKind::Screen => "GNU Screen",
@@ -180,6 +197,7 @@ impl fmt::Display for TerminalKind {
             TerminalKind::WezTerm => "WezTerm",
             TerminalKind::WindowsTerminal => "Windows Terminal",
             TerminalKind::Xterm => "xterm",
+            TerminalKind::Zed => "Zed",
             TerminalKind::Unknown => "Unknown",
         };
         formatter.write_str(label)
