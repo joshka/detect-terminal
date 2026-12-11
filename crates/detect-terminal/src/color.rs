@@ -64,7 +64,7 @@ const TMUX_FIRST_IDENTIFIED: (u32, u32) = (3, 2);
 pub enum ColorSupport {
     /// The available hints do not establish color support.
     Unknown,
-    /// The 16 ANSI colors. No current rule selects this variant.
+    /// The 16 ANSI colors, such as on the Linux console.
     Ansi16,
     /// The 256-color indexed palette, without reliable RGB support.
     Ansi256,
@@ -84,7 +84,7 @@ impl ColorSupport {
     /// Returns whether the inferred support is exactly the 16 ANSI colors.
     ///
     /// False for variants with more colors; use [`supports_ansi16`](Self::supports_ansi16) to
-    /// include them. No current detection rule selects [`Ansi16`](Self::Ansi16).
+    /// include them.
     #[must_use]
     pub const fn is_ansi16(self) -> bool {
         matches!(self, Self::Ansi16)
@@ -245,7 +245,24 @@ pub(crate) fn infer_color(info: &TerminalInfo) -> ColorInfo {
     if !is_apple && term.to_ascii_lowercase().ends_with("-direct") {
         return ColorInfo::from_env(ColorSupport::TrueColor, &["TERM"]);
     }
+
+    if names_linux_console(info) {
+        return ColorInfo::from_env(ColorSupport::Ansi16, &["TERM"]);
+    }
     ColorInfo::unknown()
+}
+
+/// Whether `TERM` names the Linux console and no other hint names an application.
+///
+/// The kernel parses indexed and RGB sequences, but reduces them to its 16 colors.
+fn names_linux_console(info: &TerminalInfo) -> bool {
+    let program = info.term_program.as_deref().unwrap_or_default();
+    info.kind == TerminalKind::Unknown
+        && program.is_empty()
+        && info
+            .term
+            .as_deref()
+            .is_some_and(|term| term.eq_ignore_ascii_case("linux"))
 }
 
 /// Whether `TERM` names the detected application, and that application accepts RGB.
@@ -447,6 +464,24 @@ mod tests {
         #[case] term: &str,
     ) {
         assert_eq!(color(&[(key, value), ("TERM", term)]), ColorInfo::unknown());
+    }
+
+    #[test]
+    fn linux_console_has_16_colors() {
+        let expected = ColorInfo::from_env(ColorSupport::Ansi16, &["TERM"]);
+        assert_eq!(color(&[("TERM", "linux")]), expected);
+    }
+
+    #[rstest]
+    #[case("TERM_PROGRAM", "Hyper")]
+    #[case("TERM_PROGRAM", "NewTerminal")]
+    #[case("KITTY_WINDOW_ID", "1")]
+    #[case("TMUX", "session")]
+    fn linux_term_does_not_limit_another_terminal(#[case] key: &str, #[case] value: &str) {
+        assert_eq!(
+            color(&[("TERM", "linux"), (key, value)]),
+            ColorInfo::unknown()
+        );
     }
 
     #[rstest]

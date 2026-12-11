@@ -157,7 +157,9 @@
 //!    which usually receive `TERM` but not `COLORTERM`. It does not apply when `TERM` is a shared
 //!    name such as `xterm-256color`, even if another hint identifies the application.
 //! 7. `TERM` ending in `-direct` yields `TrueColor`, except for Apple Terminal.
-//! 8. Anything else yields `Unknown`, including Apple Terminal with no parsable build.
+//! 8. `TERM=linux` yields [`Ansi16`](ColorSupport::Ansi16) when no other hint names an application.
+//!    The Linux console accepts RGB but reduces it to 16 colors.
+//! 9. Anything else yields `Unknown`, including Apple Terminal with no parsable build.
 //!    `TERM=xterm-256color` is a common default that does not rule out RGB support.
 //!
 //! See the [Apple Terminal evidence](https://github.com/joshka/detect-terminal/blob/main/docs/terminal-environments.md#apple-terminal-color)
