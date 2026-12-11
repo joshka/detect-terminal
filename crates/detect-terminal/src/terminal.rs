@@ -54,6 +54,10 @@ pub enum TerminalKind {
     ///
     /// Markers: `ConEmuPID`, `ConEmuHWND`.
     ConEmu,
+    /// Contour terminal emulator. <https://contour-terminal.org>
+    ///
+    /// Markers: `TERM_PROGRAM=contour`, `TERM=contour`.
+    Contour,
     /// foot terminal emulator. <https://codeberg.org/dnkl/foot>
     ///
     /// Markers: `TERM=foot`.
@@ -176,6 +180,7 @@ impl fmt::Display for TerminalKind {
             TerminalKind::AppleTerminal => "Terminal.app",
             TerminalKind::Cmder => "Cmder",
             TerminalKind::ConEmu => "ConEmu",
+            TerminalKind::Contour => "Contour",
             TerminalKind::Foot => "foot",
             TerminalKind::Ghostty => "Ghostty",
             TerminalKind::GnomeTerminal => "GNOME Terminal",

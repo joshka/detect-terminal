@@ -254,6 +254,7 @@ fn term_implies_truecolor(info: &TerminalInfo) -> bool {
     let accepts_rgb = matches!(
         info.kind,
         TerminalKind::Alacritty
+            | TerminalKind::Contour
             | TerminalKind::Foot
             | TerminalKind::Ghostty
             | TerminalKind::Kitty
@@ -416,6 +417,7 @@ mod tests {
     #[case("xterm-rio")]
     #[case("rio")]
     #[case("alacritty")]
+    #[case("contour")]
     #[case("foot")]
     #[case("foot-extra")]
     #[case("wezterm")]
