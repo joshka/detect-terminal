@@ -65,6 +65,7 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
   attributes. st reports no version, so the two cannot be told apart. The detector accepts being
   wrong for those releases because reporting `Unknown` would withhold a correct answer from every
   release since.
+- The Linux console [parses indexed and RGB sequences][linux-color] but reduces them to 16 colors.
 - Alacritty's plain `alacritty` entry does not include `Tc`, but Alacritty has
   [set `COLORTERM=truecolor`][alacritty-color] since 0.2.1.
 - mintty [parses RGB sequences][mintty-color] in every tagged release since 2.0.1 (2015). It first
@@ -82,6 +83,7 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
 [foot-tc]: https://codeberg.org/dnkl/foot/src/commit/87aac8708d56e53919d8e2a79318293233a49b01/foot.info
 [ghostty-tc]: https://github.com/ghostty-org/ghostty/blob/358818ebddb9e4d0bcfb16fb2d3f559cb7c70257/src/terminfo/ghostty.zig#L68-L71
 [kitty-tc]: https://github.com/kovidgoyal/kitty/blob/47caef8823e8ac32653eba950121a6a6104f3f79/kitty/terminfo.py#L57-L58
+[linux-color]: https://github.com/torvalds/linux/blob/5d1d814408c1c8e797031eac8ddd40de1a9e8e93/drivers/tty/vt/vt.c#L1768-L1843
 [rio-tc]: https://github.com/raphamorim/rio/blob/353efbccb8e19ac38a340d295027ab119c9163f9/misc/rio.terminfo
 [wez-tc]: https://github.com/wezterm/wezterm/blob/01821526971234923bc13a67bb3296556b56260f/termwiz/data/wezterm.terminfo
 [iterm-color]: https://github.com/gnachman/iTerm2/blob/v2.9.20160422/sources/VT100Terminal.m#L703-L756
