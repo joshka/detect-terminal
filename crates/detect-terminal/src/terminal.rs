@@ -14,7 +14,8 @@ use crate::multiplexer::MultiplexerInfo;
 /// result as the current application's identity.
 /// Listed `TERM` families match the exact name or a suffix beginning with `-` or `.`.
 /// Program names and terminfo names are matched case-insensitively; presence markers must be
-/// nonempty.
+/// nonempty. An unrecognized `TERM_PROGRAM` other than `tmux` disables every marker except `TERM`;
+/// see [Unrecognized terminals](crate#unrecognized-terminals).
 ///
 /// [`Unknown`](Self::Unknown) means no supported hint matched; raw values remain in
 /// [`TerminalInfo`]. [`fmt::Display`] returns a user-facing name, not a capability guarantee.

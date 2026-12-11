@@ -85,14 +85,20 @@ fn help_explains_command_side_effects() {
 #[test]
 fn human_output_escapes_environment_controls_but_json_preserves_values() {
     let raw = "custom\nterminal: FORGED\r\t\u{1b}[31m café";
-    for args in [&[][..], &["--json"][..]] {
+    let json = &["--json"][..];
+    // An unknown program disables marker matching, so check raw identifiers without one.
+    for (args, key) in [
+        (&[][..], "TERM_PROGRAM"),
+        (&[][..], "KITTY_WINDOW_ID"),
+        (json, "TERM_PROGRAM"),
+        (json, "KITTY_WINDOW_ID"),
+    ] {
         let output = Command::new(env!("CARGO_BIN_EXE_detect-terminal"))
             .args(args)
             .env_clear()
-            .env("TERM_PROGRAM", raw)
+            .env(key, raw)
             .env("TERM_PROGRAM_VERSION", raw)
             .env("TERM", raw)
-            .env("KITTY_WINDOW_ID", raw)
             .output()
             .unwrap();
         assert!(output.status.success());
@@ -104,8 +110,12 @@ fn human_output_escapes_environment_controls_but_json_preserves_values() {
             assert!(text.contains("café"));
         } else {
             let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-            assert_eq!(value["term_program"], raw);
-            assert_eq!(value["identifiers"][0]["value"], raw);
+            assert_eq!(value["term"], raw);
+            if key == "TERM_PROGRAM" {
+                assert_eq!(value["term_program"], raw);
+            } else {
+                assert_eq!(value["identifiers"][0]["value"], raw);
+            }
         }
     }
 }

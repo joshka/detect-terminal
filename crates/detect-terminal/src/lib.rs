@@ -94,8 +94,10 @@
 //!
 //! 1. Nonempty `TMUX`, `ZELLIJ`, then `STY` select a multiplexer in that order. Multiple markers
 //!    cannot reliably establish nesting order; the result does not model a session stack.
-//! 2. A recognized `TERM_PROGRAM` wins over vendor markers. Vendor markers are checked in a fixed
-//!    order, beginning with WezTerm, Kitty, and Alacritty. `WT_SESSION` comes after the markers of
+//! 2. A recognized `TERM_PROGRAM` wins over vendor markers. An unrecognized one, other than `tmux`,
+//!    skips them and continues with the next rule, because the markers may belong to the terminal
+//!    that launched the named program. Otherwise, vendor markers are checked in a fixed order,
+//!    beginning with WezTerm, Kitty, and Alacritty. `WT_SESSION` comes after the markers of
 //!    terminals that can inherit it through WSL, and before Cmder and ConEmu. It is skipped when
 //!    `TERM`, or a probed tmux client term name, belongs to a specific application such as
 //!    `xterm-kitty` or `foot`. Each successful environment match records the matching key and
@@ -106,13 +108,14 @@
 //!    substring matches such as `stupid` or `not-xterm`. The `screen` family identifies Screen
 //!    emulation only when neither tmux nor zellij was selected.
 //!
-//! Empty markers do not identify an application. Unrecognized `TERM_PROGRAM` values are retained
-//! and allow later rules to match. `TERM_PROGRAM_VERSION` becomes [`TerminalInfo::version`] only
-//! when `TERM_PROGRAM` itself identifies the result; otherwise it remains raw metadata in
-//! [`TerminalInfo::term_program_version`]. `SESSIONNAME=Console` does not identify Windows Console
-//! Host, and is not used for detection. `GHOSTTY_RESOURCES_DIR` is also ignored: resource paths
-//! can survive into nested applications such as VS Code and tmux. If those applications replace
-//! the program marker and no other recognized hint remains, the result is `Unknown`.
+//! Empty markers do not identify an application. An empty `TERM_PROGRAM` is treated as absent, and
+//! an unrecognized value stays available in [`TerminalInfo::term_program`]. `TERM_PROGRAM_VERSION`
+//! becomes [`TerminalInfo::version`] only when `TERM_PROGRAM` itself identifies the result;
+//! otherwise it remains raw metadata in [`TerminalInfo::term_program_version`].
+//! `SESSIONNAME=Console` does not identify Windows Console Host, and is not used for detection.
+//! `GHOSTTY_RESOURCES_DIR` is also ignored: resource paths can survive into nested applications
+//! such as VS Code and tmux. If those applications replace the program marker and no other
+//! recognized hint remains, the result is `Unknown`.
 //!
 //! This controlled snapshot demonstrates why a program marker wins over a multiplexer
 //! emulation name. It does not describe the environment of every tmux session.
@@ -165,6 +168,40 @@
 //! currently drawing the terminal. The following cases are especially relevant on Windows and
 //! Linux. See [`TerminalInfo::detected_via`] and [`TerminalInfo::identifiers`] to check which hint
 //! won when several are present.
+//!
+//! ## Unrecognized terminals
+//!
+//! A terminal launched from another terminal's shell normally inherits that shell's variables. If
+//! it sets a `TERM_PROGRAM` this crate does not know, a marker such as `KITTY_WINDOW_ID` probably
+//! describes the parent, so only `TERM` is used. In this example, a terminal named `NewTerminal`
+//! was started from Kitty:
+//!
+//! ```
+//! use detect_terminal::{EnvMap, TerminalKind, detect_from_env};
+//!
+//! let env = EnvMap::from([
+//!     ("TERM_PROGRAM".into(), "NewTerminal".into()),
+//!     ("KITTY_WINDOW_ID".into(), "1".into()),
+//!     ("TERM".into(), "xterm-256color".into()),
+//! ]);
+//! let info = detect_from_env(&env);
+//! assert_eq!(info.kind, TerminalKind::Xterm);
+//! assert_eq!(info.term_program.as_deref(), Some("NewTerminal"));
+//! ```
+//!
+//! The environment alone cannot always show which terminal is the parent:
+//!
+//! - In the other direction, a known terminal that does not set `TERM_PROGRAM` can inherit the
+//!   unknown name. Kitty is still recognized by `TERM=xterm-kitty`. Konsole, GNOME Terminal, and
+//!   others using `TERM=xterm-256color` are reported as [`Xterm`](TerminalKind::Xterm) even though
+//!   their own marker is present.
+//! - A `TERM_PROGRAM` set by hand in a shell profile has the same effect as an inherited one.
+//! - A recognized `TERM_PROGRAM` can be inherited too. Kitty launched from Ghostty can be reported
+//!   as Ghostty, because a recognized name is not checked against other hints.
+//! - `TERM_PROGRAM=tmux` names the multiplexer, so markers are still checked. They come from the
+//!   environment tmux was started or attached with, which may not be the terminal now in use.
+//! - GNU Screen passes `TERM_PROGRAM` through unchanged. An unknown name there leaves only Screen's
+//!   own `TERM`, so the result is normally [`Screen`](TerminalKind::Screen).
 //!
 //! ## Windows Terminal
 //!
