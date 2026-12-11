@@ -95,9 +95,11 @@
 //! 1. Nonempty `TMUX`, `ZELLIJ`, then `STY` select a multiplexer in that order. Multiple markers
 //!    cannot reliably establish nesting order; the result does not model a session stack.
 //! 2. A recognized `TERM_PROGRAM` wins over vendor markers. Vendor markers are checked in a fixed
-//!    order, beginning with `WT_SESSION`, WezTerm, Kitty, and Alacritty. Each successful
-//!    environment match records the matching key and value. See [`TerminalKind`] for supported
-//!    hints.
+//!    order, beginning with WezTerm, Kitty, and Alacritty. `WT_SESSION` comes after the markers of
+//!    terminals that can inherit it through WSL, and before Cmder and ConEmu. It is skipped when
+//!    `TERM`, or a probed tmux client term name, belongs to a specific application such as
+//!    `xterm-kitty` or `foot`. Each successful environment match records the matching key and
+//!    value. See [`TerminalKind`] for supported hints.
 //! 3. With commands enabled, a recognized tmux client term name takes precedence over the pane's
 //!    `TERM`. Each probe runs once and its full command string identifies any resulting match.
 //! 4. `TERM` is a fallback. Matching uses complete family names followed by `-` or `.`, avoiding
@@ -170,6 +172,10 @@
 //! default host after the shell starts, that shell may receive no marker. With no other recognized
 //! hint, detection returns [`Unknown`](TerminalKind::Unknown) or a `TERM` emulation family.
 //!
+//! `WT_SESSION` also crosses into WSL, where a Linux terminal launched from the shell inherits it.
+//! Such a terminal is recognized by its own marker or specific `TERM`. If it has neither, such as
+//! Alacritty without its terminfo entry or socket, the result is still Windows Terminal.
+//!
 //! ## Alacritty
 //!
 //! Without its terminfo entry, Alacritty uses `TERM=xterm-256color`. Its `ALACRITTY_SOCKET`
@@ -183,14 +189,16 @@
 //!
 //! ## Tilix
 //!
-//! Tilix sets `TILIX_ID` but copies many parent variables. If it inherits a nonempty `WT_SESSION`
-//! and no recognized `TERM_PROGRAM` is present, this detector selects Windows Terminal because
-//! `WT_SESSION` precedes `TILIX_ID`. This is a possible precedence outcome, not a live observation.
+//! Tilix sets `TILIX_ID` but copies many parent variables. If it inherits a marker that is checked
+//! earlier, such as `KITTY_WINDOW_ID`, this detector selects that terminal instead. This is a
+//! possible precedence outcome, not a live observation.
 //!
 //! ## Cmder
 //!
 //! Cmder can run on ConEmu, supplying `CMDER_ROOT` alongside ConEmu markers. The Cmder marker wins
-//! when both are present.
+//! when both are present. Cmder's shell setup can also run inside Windows Terminal, so `WT_SESSION`
+//! wins over both. As a result, Cmder or ConEmu started from a Windows Terminal shell can be
+//! reported as Windows Terminal.
 //!
 //! ## ConEmu
 //!

@@ -65,6 +65,11 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
 Its [connection code][wt] adds `WT_SESSION` as a GUID and `WT_PROFILE_ID` as a braced GUID, then
 passes both through `WSLENV`. Detection selects Windows Terminal from a nonempty `WT_SESSION`.
 
+Because `WSLENV` carries `WT_SESSION` into WSL, a Linux terminal launched from a WSL shell can
+inherit it. Markers of those terminals are therefore checked first, and a `TERM` that belongs to one
+application, such as `foot`, also wins. `TERM=xterm-256color` does not, because Windows Terminal
+sessions can use it too.
+
 When Windows Terminal [attaches as the default console host][wt-default] after the shell starts, it
 cannot inject `WT_SESSION` into that already-running process. Detection then returns `Unknown` or a
 `TERM` emulation family if no other marker matches. `TERM_PROGRAM=WindowsTerminal` is a
@@ -98,9 +103,9 @@ launching children. The fixture selects Kitty from `KITTY_WINDOW_ID`.
 ## Tilix
 
 Its [environment assembly][tilix-env] adds `TILIX_ID`, `TERM=xterm-256color`, and numeric
-`VTE_VERSION`, then [copies many parent variables][tilix-inherit]. If `WT_SESSION` survives into a
-Tilix session without a recognized `TERM_PROGRAM`, detection selects Windows Terminal before
-reaching `TILIX_ID`. This is a possible inherited-variable outcome, not a live observation.
+`VTE_VERSION`, then [copies many parent variables][tilix-inherit]. `TILIX_ID` wins over an inherited
+`WT_SESSION`, but a marker checked earlier, such as `KITTY_WINDOW_ID`, would win over `TILIX_ID`.
+This is a possible inherited-variable outcome, not a live observation.
 
 ## GNOME Terminal
 
@@ -137,6 +142,10 @@ outcome, not a live observation.
 Its [launcher][cmder-launch] sets `CMDER_ROOT` before starting ConEmu; its [init script][cmder-init]
 can also set the root. A Cmder session can carry both Cmder and ConEmu markers. The fixture selects
 Cmder because `CMDER_ROOT` precedes `ConEmuPID`.
+
+Cmder also [supports Windows Terminal][cmder-wt], where its init script sets `CMDER_ROOT`. Detection
+checks `WT_SESSION` first so that setup reports Windows Terminal. The cost is that Cmder or ConEmu
+started from a Windows Terminal shell can inherit `WT_SESSION` and be reported as Windows Terminal.
 
 ## mintty
 
@@ -209,5 +218,6 @@ every terminal version or launch route configures its environment.
 [conemu]: https://github.com/ConEmu/ConEmu/blob/c8cebb921e69d26fde43ba0a2af79115d1a07977/src/common/SetEnvVar.cpp#L39-L67
 [cmder-launch]: https://github.com/cmderdev/cmder/blob/1d6777b5c087c7e31ab9b2a1237276c9fe8a0d3a/launcher/src/CmderLauncher.cpp
 [cmder-init]: https://github.com/cmderdev/cmder/blob/1d6777b5c087c7e31ab9b2a1237276c9fe8a0d3a/vendor/init.bat#L32-L45
+[cmder-wt]: https://github.com/cmderdev/cmder/wiki/Seamless-Windows-Terminal-Integration
 [mintty-child]: https://github.com/mintty/mintty/blob/6696ab14fdb9ce0082b3a6ccbf0be21fdbbf3f5a/src/child.c#L572-L579
 [wt-profile]: https://github.com/microsoft/terminal/issues/20242
