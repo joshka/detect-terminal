@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## [0.2.0](https://github.com/joshka/detect-terminal/compare/v0.1.4...v0.2.0) - 2026-12-11
+
+### Other
+
+- Document color hints that stay unknown ([#28](https://github.com/joshka/detect-terminal/pull/28))
+- Infer 16 colors on the Linux console ([#27](https://github.com/joshka/detect-terminal/pull/27))
+- Infer truecolor from st ([#26](https://github.com/joshka/detect-terminal/pull/26))
+- Infer truecolor from any iTerm2 that reports its version ([#25](https://github.com/joshka/detect-terminal/pull/25))
+- Detect Contour ([#24](https://github.com/joshka/detect-terminal/pull/24))
+- Infer truecolor from mintty ([#23](https://github.com/joshka/detect-terminal/pull/23))
+- Mark MultiplexerInfo and Identifier non-exhaustive ([#22](https://github.com/joshka/detect-terminal/pull/22))
+- Infer truecolor from application-specific TERM values ([#19](https://github.com/joshka/detect-terminal/pull/19))
+- Ignore terminal markers when TERM_PROGRAM is unrecognized ([#18](https://github.com/joshka/detect-terminal/pull/18))
+- Prefer other terminal markers over an inherited WT_SESSION ([#17](https://github.com/joshka/detect-terminal/pull/17))
+- Detect Rex, Orca, Zed, and more WezTerm and Rio sessions ([#16](https://github.com/joshka/detect-terminal/pull/16))
+
 ## [0.1.4](https://github.com/joshka/detect-terminal/compare/v0.1.3...v0.1.4) - 2026-11-23
 
 ### Other
