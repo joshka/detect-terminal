@@ -254,6 +254,10 @@
 //! If `CMDER_ROOT` remains set in a later ConEmu session, detection selects Cmder before ConEmu's
 //! own markers. This is a possible inherited-variable outcome, not a live observation.
 //!
+//! Color support is [`Unknown`](ColorSupport::Unknown) unless another hint such as `COLORTERM`
+//! establishes it. ConEmu can render RGB, but a user setting controls that and no known variable
+//! reports it. `ConEmuANSI=ON` shows only that ConEmu processes ANSI sequences.
+//!
 //! ## GNU Screen
 //!
 //! `TERM=screen*` describes emulation rather than proof of a Screen session. If no multiplexer
