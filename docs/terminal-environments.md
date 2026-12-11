@@ -18,6 +18,9 @@ They are not captures from a running Windows or Linux machine. Source links are 
 | ConEmu           | [environment][conemu]    | `ConEmuPID`              |
 | Cmder            | [launcher][cmder-launch] | `CMDER_ROOT`             |
 | mintty           | [child][mintty-child]    | `TERM_PROGRAM=mintty`    |
+| Orca             | [PTY][orca-env]          | `TERM_PROGRAM=Orca`      |
+| Rex              | Recorded session         | `TERM_PROGRAM=rex`       |
+| Zed              | [terminal][zed-env]      | `TERM_PROGRAM=zed`       |
 
 ## Apple Terminal color
 
@@ -72,7 +75,12 @@ cannot inject `WT_SESSION` into that already-running process. Detection then ret
 Its [config][wez-config] sets `TERM_PROGRAM=WezTerm`, a version, `COLORTERM=truecolor`, and
 configured `TERM`; [pane creation][wez-pane] adds `WEZTERM_PANE`. Windows and WSL receive `WSLENV`
 entries for the terminal variables. The fixture uses the default `TERM=xterm-256color`, but the
-program marker makes detection select WezTerm rather than Xterm.
+program marker makes detection select WezTerm rather than Xterm. Users can opt in to
+[`TERM=wezterm`][wez-term], which still identifies WezTerm when the program marker is lost, for
+example over SSH.
+
+`WEZTERM_VERSION` is not a marker. WezTerm's source uses it only as
+[metadata in a recording's header][wez-record], not in the environment of child processes.
 
 ## Alacritty
 
@@ -136,6 +144,25 @@ Its [child setup][mintty-child] sets configured `TERM`, `TERM_PROGRAM=mintty`, a
 `TERM_PROGRAM_VERSION`. The fixture selects mintty from the program marker. The source cautions that
 environment identity can be unreliable.
 
+## Orca and Zed
+
+Both applications set `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`, `TERM=xterm-256color`, and
+`COLORTERM=truecolor` on top of the environment they were started with: see [Orca][orca-env] and
+[Zed][zed-env]. The program marker is therefore the only one that identifies them, and variables
+from the terminal that launched them can remain.
+
+## Rex
+
+Rex's source is not public. A session recorded on macOS in December 2026 had `TERM_PROGRAM=rex` with
+`REX_BIN_DIR`, `REX_BLOCK`, `REX_SERVER`, and `REX_SESSION`. The installed server binary also
+contains `TERM=xterm-rex`, `TERM_PROGRAM_VERSION`, `COLORTERM=truecolor`, and an `xterm-rex`
+terminfo entry. The `REX_*` values are not markers because applications started inside Rex can
+inherit them.
+
+## Rio
+
+Rio [prefers `TERM=xterm-rio`][rio-term] when that terminfo entry is installed, then `rio`.
+
 ## GNU Screen
 
 The detector recognizes `TERM=screen*` as Screen emulation. That terminfo name alone does not prove
@@ -150,7 +177,9 @@ selected client ambiguous.
 ## Zellij
 
 Zellij can also use the `screen` terminfo family. A nonempty `ZELLIJ` marker prevents the fallback
-from claiming Screen; if that marker is absent, the same `TERM` alone can yield Screen.
+from claiming Screen; if that marker is absent, the same `TERM` alone can yield Screen. Zellij sets
+`ZELLIJ` and [`ZELLIJ_SESSION_NAME`][zellij-env]. Its source does not set a `ZELLIJ_VERSION`
+variable.
 
 These fixtures establish how detection responds to source-backed inputs. They do not establish how
 every terminal version or launch route configures its environment.
@@ -159,6 +188,12 @@ every terminal version or launch route configures its environment.
 [wt-default]: https://github.com/microsoft/terminal/wiki/Frequently-Asked-Questions-%28FAQ%29
 [wez-config]: https://github.com/wezterm/wezterm/blob/b09b56c29c1e367e598b60ca266e2cc9038751e0/config/src/config.rs#L1600-L1623
 [wez-pane]: https://github.com/wezterm/wezterm/blob/b09b56c29c1e367e598b60ca266e2cc9038751e0/mux/src/domain.rs#L475-L485
+[wez-term]: https://wezterm.org/config/lua/config/term.html
+[wez-record]: https://github.com/wezterm/wezterm/blob/01821526971234923bc13a67bb3296556b56260f/wezterm/src/asciicast.rs#L61-L69
+[zellij-env]: https://github.com/zellij-org/zellij/blob/34193e2753feaa30971fa67b1953683d7bf83788/zellij-utils/src/envs.rs
+[orca-env]: https://github.com/stablyai/orca/blob/5ad260a3a52a054b3b6d95464d536409795ac740/src/main/providers/local-pty/local-pty-spawn-environment.ts
+[zed-env]: https://github.com/zed-industries/zed/blob/9d8742092a526bc4ed23267ffca6d72cbbd701bf/crates/terminal/src/terminal.rs#L648-L659
+[rio-term]: https://github.com/raphamorim/rio/blob/353efbccb8e19ac38a340d295027ab119c9163f9/frontends/rioterm/src/main.rs
 [alacritty-pty]: https://github.com/alacritty/alacritty/blob/d692748d3f61253ebe9f5094320120d22f6a046f/alacritty_terminal/src/tty/mod.rs#L98-L109
 [alacritty-ipc]: https://github.com/alacritty/alacritty/blob/d692748d3f61253ebe9f5094320120d22f6a046f/alacritty/src/polling/ipc.rs#L28-L45
 [kitty-child]: https://github.com/kovidgoyal/kitty/blob/4136c93c38d7125e10ae8560545c31ce93f6bc36/kitty/child.py#L375-L390
