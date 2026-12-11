@@ -152,8 +152,12 @@
 //!    build overrides `COLORTERM`.
 //! 4. Windows Terminal, or iTerm2 3 or later, yields `TrueColor`.
 //! 5. `COLORTERM` of `truecolor` or `24bit` yields `TrueColor`.
-//! 6. `TERM` ending in `-direct` yields `TrueColor`, except for Apple Terminal.
-//! 7. Anything else yields `Unknown`, including Apple Terminal with no parsable build.
+//! 6. `TERM` naming Alacritty, foot, Ghostty, Kitty, Rex, Rio, or WezTerm yields `TrueColor` when
+//!    that application is also the detected terminal. This covers SSH sessions, which usually
+//!    receive `TERM` but not `COLORTERM`. It does not apply when `TERM` is a shared name such as
+//!    `xterm-256color`, even if another hint identifies the application.
+//! 7. `TERM` ending in `-direct` yields `TrueColor`, except for Apple Terminal.
+//! 8. Anything else yields `Unknown`, including Apple Terminal with no parsable build.
 //!    `TERM=xterm-256color` is a common default that does not rule out RGB support.
 //!
 //! See the [Apple Terminal evidence](https://github.com/joshka/detect-terminal/blob/main/docs/terminal-environments.md#apple-terminal-color)
