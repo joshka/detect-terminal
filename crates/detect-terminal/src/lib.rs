@@ -150,7 +150,7 @@
 //! 3. Apple Terminal builds before 464 yield [`Ansi256`](ColorSupport::Ansi256); build 464 (macOS
 //!    26.0 Tahoe) and later yield `TrueColor`. A dotted build uses its leading integer. A parsed
 //!    build overrides `COLORTERM`.
-//! 4. mintty, Windows Terminal, or iTerm2 3 or later, yields `TrueColor`.
+//! 4. mintty, Windows Terminal, or iTerm2 reporting version 2 or later, yields `TrueColor`.
 //! 5. `COLORTERM` of `truecolor` or `24bit` yields `TrueColor`.
 //! 6. `TERM` naming Alacritty, Contour, foot, Ghostty, Kitty, Rex, Rio, or WezTerm yields
 //!    `TrueColor` when that application is also the detected terminal. This covers SSH sessions,
