@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.2.1](https://github.com/joshka/detect-terminal/compare/v0.2.0...v0.2.1) - 2026-12-11
+
+### Other
+
+- Infer truecolor from xterm versions ([#29](https://github.com/joshka/detect-terminal/pull/29))
+
 ## [0.2.0](https://github.com/joshka/detect-terminal/compare/v0.1.4...v0.2.0) - 2026-12-11
 
 ### Other
