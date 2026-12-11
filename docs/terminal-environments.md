@@ -160,6 +160,10 @@ Both applications set `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`, `TERM=xterm-256col
 [Zed][zed-env]. The program marker is therefore the only one that identifies them, and variables
 from the terminal that launched them can remain.
 
+A terminal that this crate does not know can be in the same position, which is why an unrecognized
+`TERM_PROGRAM` makes detection skip the other markers and use only `TERM`. The crate documentation's
+"Unrecognized terminals" section lists the cases where this gives a less specific answer.
+
 ## Rex
 
 Rex's source is not public. A session recorded on macOS in December 2026 had `TERM_PROGRAM=rex` with
@@ -177,11 +181,19 @@ Rio [prefers `TERM=xterm-rio`][rio-term] when that terminfo entry is installed, 
 The detector recognizes `TERM=screen*` as Screen emulation. That terminfo name alone does not prove
 that a Screen session is active. With no multiplexer marker, it still yields a Screen result.
 
+Screen [copies its environment][screen-env] into each window, replacing `STY`, `TERM`, and a few
+others but not `TERM_PROGRAM`. The program marker in a window can therefore name the terminal that
+started Screen.
+
 ## tmux
 
 tmux can use `TERM=screen*`. A nonempty `TMUX` marker prevents the fallback from claiming Screen. An
 opted-in client probe can recover a client terminfo name, but several attached clients can make the
 selected client ambiguous.
+
+tmux [builds a pane's environment][tmux-pane-env] from its global and session environments, then
+sets `TERM`, `TERM_PROGRAM=tmux`, and, in recent versions, `COLORTERM`. Other terminal markers can
+therefore remain from the terminal that started the server.
 
 ## Zellij
 
@@ -219,5 +231,7 @@ every terminal version or launch route configures its environment.
 [cmder-launch]: https://github.com/cmderdev/cmder/blob/1d6777b5c087c7e31ab9b2a1237276c9fe8a0d3a/launcher/src/CmderLauncher.cpp
 [cmder-init]: https://github.com/cmderdev/cmder/blob/1d6777b5c087c7e31ab9b2a1237276c9fe8a0d3a/vendor/init.bat#L32-L45
 [cmder-wt]: https://github.com/cmderdev/cmder/wiki/Seamless-Windows-Terminal-Integration
+[screen-env]: https://cgit.git.savannah.gnu.org/cgit/screen.git/tree/src/screen.c?id=9d8b0ff3901bdcb8d3bc05d94fce2ef987562768#n1446
+[tmux-pane-env]: https://github.com/tmux/tmux/blob/b2e969c4866688682bcf935524476e3e4c4d75a5/environ.c#L251-L286
 [mintty-child]: https://github.com/mintty/mintty/blob/6696ab14fdb9ce0082b3a6ccbf0be21fdbbf3f5a/src/child.c#L572-L579
 [wt-profile]: https://github.com/microsoft/terminal/issues/20242

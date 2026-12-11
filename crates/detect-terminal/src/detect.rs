@@ -133,6 +133,13 @@ fn detect_terminal(env: &mut EnvView<'_>, info: &mut TerminalInfo) {
         return;
     }
 
+    // A terminal that names itself did not necessarily clear its parent's markers, so an unknown
+    // name makes them unreliable. `TERM` is still usable because terminals normally replace it.
+    if has_unrecognized_program(info) {
+        detect_from_term(info);
+        return;
+    }
+
     // Ordered marker pairs keep precedence visible and record the exact successful lookup.
     // `WT_SESSION` crosses into WSL, so terminals launched from there inherit it: their markers
     // come first. Cmder and ConEmu come after it because Cmder's shell setup also runs in Windows
@@ -170,7 +177,21 @@ fn detect_terminal(env: &mut EnvView<'_>, info: &mut TerminalInfo) {
         record_env_match(info, kind, key, value);
         return;
     }
+    detect_from_term(info);
+}
 
+/// Whether `TERM_PROGRAM` names a program that this crate does not know.
+///
+/// Only call this after [`program_kind`] has found no match. An empty value names nothing. tmux
+/// names itself rather than the terminal it runs in, so it does not cast doubt on other markers.
+fn has_unrecognized_program(info: &TerminalInfo) -> bool {
+    info.term_program
+        .as_deref()
+        .is_some_and(|program| !program.is_empty() && program != "tmux")
+}
+
+/// Fall back to the emulation named by a probed tmux client, then by `TERM`.
+fn detect_from_term(info: &mut TerminalInfo) {
     if let Some(mux) = &info.multiplexer
         && let Some(client_term) = &mux.client_term
         && let Some(kind) = term_kind(client_term)
@@ -489,6 +510,66 @@ mod tests {
             info.detected_via,
             vec![DetectionSource::EnvVar("TERM_PROGRAM".into())]
         );
+    }
+
+    /// An unknown terminal can inherit every one of these from the terminal that launched it.
+    #[rstest]
+    fn unrecognized_program_ignores_inherited_markers(
+        #[values(
+            "WT_SESSION",
+            "WEZTERM_PANE",
+            "KITTY_WINDOW_ID",
+            "KONSOLE_VERSION",
+            "GNOME_TERMINAL_SCREEN",
+            "VTE_VERSION",
+            "ConEmuPID"
+        )]
+        marker: &str,
+    ) {
+        let info = detect_from_env(&env(&[
+            ("TERM_PROGRAM", "NewTerminal"),
+            ("TERM_PROGRAM_VERSION", "1.2.3"),
+            (marker, "inherited"),
+        ]));
+        assert_eq!(info.kind, TerminalKind::Unknown);
+        assert!(info.detected_via.is_empty());
+        assert_eq!(info.term_program.as_deref(), Some("NewTerminal"));
+        assert_eq!(info.version, None);
+        assert!(!info.raw_env_subset.contains_key(marker));
+    }
+
+    /// `TERM_PROGRAM` can itself be inherited, by terminals that set only `TERM` and own markers.
+    #[rstest]
+    #[case::specific("xterm-kitty", "KITTY_WINDOW_ID", TerminalKind::Kitty)]
+    #[case::generic("xterm-256color", "KONSOLE_VERSION", TerminalKind::Xterm)]
+    fn unrecognized_program_still_allows_term(
+        #[case] term: &str,
+        #[case] marker: &str,
+        #[case] kind: TerminalKind,
+    ) {
+        let info = detect_from_env(&env(&[
+            ("TERM_PROGRAM", "NewTerminal"),
+            ("TERM", term),
+            (marker, "1"),
+        ]));
+        assert_eq!(info.kind, kind);
+        assert_eq!(
+            info.detected_via,
+            vec![DetectionSource::EnvVar("TERM".into())]
+        );
+    }
+
+    /// Neither value names a terminal that could have inherited the marker.
+    #[rstest]
+    #[case("")]
+    #[case("tmux")]
+    fn empty_and_tmux_programs_still_allow_markers(#[case] program: &str) {
+        let info = detect_from_env(&env(&[
+            ("TERM_PROGRAM", program),
+            ("KITTY_WINDOW_ID", "1"),
+            ("TERM", "tmux-256color"),
+        ]));
+        assert_eq!(info.kind, TerminalKind::Kitty);
     }
 
     /// Windows Terminal exports `WT_SESSION` to WSL, where Linux terminals can be launched.
