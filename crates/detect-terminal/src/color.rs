@@ -11,8 +11,11 @@ use crate::{DetectionSource, MultiplexerKind, TerminalInfo, TerminalKind};
 /// at worst an early Tahoe beta uses indexed colors, rather than an older build garbling RGB.
 const APPLE_FIRST_TRUECOLOR_BUILD: u32 = 464;
 
-/// First iTerm2 major version with 24-bit color.
-const ITERM2_FIRST_TRUECOLOR_MAJOR: u32 = 3;
+/// First iTerm2 major version that can report itself and accepts 24-bit color.
+///
+/// Releases through 2.1 lack RGB support but do not set `TERM_PROGRAM_VERSION`. The 2.9 betas that
+/// first set it already accept RGB.
+const ITERM2_FIRST_TRUECOLOR_MAJOR: u32 = 2;
 
 /// First tmux release that identifies itself and its version to panes.
 ///
@@ -511,7 +514,8 @@ mod tests {
     }
 
     #[rstest]
-    #[case("2.9.3", ColorSupport::Unknown)]
+    #[case("1.0.0", ColorSupport::Unknown)]
+    #[case("2.9.20160422", ColorSupport::TrueColor)]
     #[case("3.0", ColorSupport::TrueColor)]
     #[case("3.6.5", ColorSupport::TrueColor)]
     #[case("", ColorSupport::Unknown)]

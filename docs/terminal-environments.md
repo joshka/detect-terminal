@@ -65,7 +65,10 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
   [set `TERM_PROGRAM`][mintty-program] in 3.1.5 (2020), so any mintty identified by that marker
   supports RGB.
 - The termstandard list says Windows Terminal supports [24-bit color][wt-color].
-- The same list says iTerm2 has supported RGB [since version 3][iterm-color].
+- iTerm2 [parses RGB sequences][iterm-color] in every tagged build since the 2.9 betas (2015). It
+  first [set `TERM_PROGRAM_VERSION`][iterm-version] during those betas, in 2.9.20160422. Releases
+  through 2.1.1 have no RGB support and set only `TERM_PROGRAM`, so a missing version is
+  inconclusive.
 
 [alacritty-color]: https://github.com/alacritty/alacritty/blob/3eb15387addf2861e07fbc02c3aa628725199333/CHANGELOG.md#version-021
 [contour-rgb]: https://github.com/contour-terminal/contour/blob/v0.1.0/src/terminal/Sequencer.cpp#L208
@@ -75,7 +78,8 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
 [kitty-tc]: https://github.com/kovidgoyal/kitty/blob/47caef8823e8ac32653eba950121a6a6104f3f79/kitty/terminfo.py#L57-L58
 [rio-tc]: https://github.com/raphamorim/rio/blob/353efbccb8e19ac38a340d295027ab119c9163f9/misc/rio.terminfo
 [wez-tc]: https://github.com/wezterm/wezterm/blob/01821526971234923bc13a67bb3296556b56260f/termwiz/data/wezterm.terminfo
-[iterm-color]: https://github.com/termstandard/colors
+[iterm-color]: https://github.com/gnachman/iTerm2/blob/v2.9.20160422/sources/VT100Terminal.m#L703-L756
+[iterm-version]: https://github.com/gnachman/iTerm2/blob/v2.9.20160422/sources/PTYSession.m#L1317-L1319
 [mintty-color]: https://github.com/mintty/mintty/commit/8e1f4c260b5e1b3311caf10e826d87c85b3c9433
 [mintty-program]: https://github.com/mintty/mintty/commit/13e03acdda27e4ed9ed086bde141d39a62117dab
 [tmux-env]: https://github.com/tmux/tmux/blob/3.6/environ.c
