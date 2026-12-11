@@ -134,8 +134,10 @@ fn detect_terminal(env: &mut EnvView<'_>, info: &mut TerminalInfo) {
     }
 
     // Ordered marker pairs keep precedence visible and record the exact successful lookup.
+    // `WT_SESSION` crosses into WSL, so terminals launched from there inherit it: their markers
+    // come first. Cmder and ConEmu come after it because Cmder's shell setup also runs in Windows
+    // Terminal.
     for (key, kind) in [
-        ("WT_SESSION", TerminalKind::WindowsTerminal),
         ("WEZTERM_EXECUTABLE", TerminalKind::WezTerm),
         ("WEZTERM_PANE", TerminalKind::WezTerm),
         ("KITTY_WINDOW_ID", TerminalKind::Kitty),
@@ -150,15 +152,19 @@ fn detect_terminal(env: &mut EnvView<'_>, info: &mut TerminalInfo) {
         ("XTERM_VERSION", TerminalKind::Xterm),
         ("RXVT_SOCKET", TerminalKind::Rxvt),
         ("RXVT_TERM", TerminalKind::Rxvt),
+        ("VTE_VERSION", TerminalKind::Vte),
+        ("WT_SESSION", TerminalKind::WindowsTerminal),
         ("CMDER_ROOT", TerminalKind::Cmder),
         ("ConEmuPID", TerminalKind::ConEmu),
         ("ConEmuHWND", TerminalKind::ConEmu),
-        ("VTE_VERSION", TerminalKind::Vte),
     ] {
         let Some(value) = env.get(key).filter(|value| !value.is_empty()) else {
             continue;
         };
         if key == "TERMINAL_EMULATOR" && !value.to_ascii_lowercase().contains("jetbrains") {
+            continue;
+        }
+        if key == "WT_SESSION" && term_names_another_application(info) {
             continue;
         }
         record_env_match(info, kind, key, value);
@@ -190,6 +196,22 @@ fn detect_terminal(env: &mut EnvView<'_>, info: &mut TerminalInfo) {
         }
         record_env_match(info, kind, "TERM", term);
     }
+}
+
+/// Whether the pane's or tmux client's `TERM` belongs to a specific application.
+///
+/// Windows Terminal does not set any of these names, so one shows that `WT_SESSION` was inherited.
+/// `xterm` and `screen` are shared emulation names and say nothing about the application.
+fn term_names_another_application(info: &TerminalInfo) -> bool {
+    let client_term = info
+        .multiplexer
+        .as_ref()
+        .and_then(|mux| mux.client_term.as_deref());
+    [client_term, info.term.as_deref()]
+        .into_iter()
+        .flatten()
+        .filter_map(term_kind)
+        .any(|kind| !matches!(kind, TerminalKind::Xterm | TerminalKind::Screen))
 }
 
 /// Map explicit program names case-insensitively.
@@ -469,6 +491,65 @@ mod tests {
         );
     }
 
+    /// Windows Terminal exports `WT_SESSION` to WSL, where Linux terminals can be launched.
+    #[rstest]
+    #[case("KITTY_WINDOW_ID", "1", "xterm-kitty", TerminalKind::Kitty)]
+    #[case(
+        "ALACRITTY_SOCKET",
+        "/run/a.sock",
+        "alacritty",
+        TerminalKind::Alacritty
+    )]
+    #[case("KONSOLE_VERSION", "250800", "xterm-256color", TerminalKind::Konsole)]
+    #[case("TILIX_ID", "27112661", "xterm-256color", TerminalKind::Tilix)]
+    #[case("VTE_VERSION", "7600", "xterm-256color", TerminalKind::Vte)]
+    #[case(
+        "TERMINAL_EMULATOR",
+        "JetBrains-JediTerm",
+        "xterm-256color",
+        TerminalKind::JetBrains
+    )]
+    fn other_terminal_markers_win_over_inherited_windows_terminal_session(
+        #[case] key: &str,
+        #[case] value: &str,
+        #[case] term: &str,
+        #[case] kind: TerminalKind,
+    ) {
+        let info = detect_from_env(&env(&[("WT_SESSION", "id"), (key, value), ("TERM", term)]));
+        assert_eq!(info.kind, kind);
+        assert_eq!(info.detected_via, vec![DetectionSource::EnvVar(key.into())]);
+    }
+
+    #[rstest]
+    #[case("foot", TerminalKind::Foot, "TERM")]
+    #[case("alacritty", TerminalKind::Alacritty, "TERM")]
+    #[case("xterm-ghostty", TerminalKind::Ghostty, "TERM")]
+    #[case("xterm-256color", TerminalKind::WindowsTerminal, "WT_SESSION")]
+    #[case("screen-256color", TerminalKind::WindowsTerminal, "WT_SESSION")]
+    #[case("tmux-256color", TerminalKind::WindowsTerminal, "WT_SESSION")]
+    #[case("", TerminalKind::WindowsTerminal, "WT_SESSION")]
+    fn only_application_specific_term_wins_over_windows_terminal_session(
+        #[case] term: &str,
+        #[case] kind: TerminalKind,
+        #[case] source: &str,
+    ) {
+        let info = detect_from_env(&env(&[("WT_SESSION", "id"), ("TERM", term)]));
+        assert_eq!(info.kind, kind);
+        assert_eq!(
+            info.detected_via,
+            vec![DetectionSource::EnvVar(source.into())]
+        );
+    }
+
+    /// Cmder's shell setup sets `CMDER_ROOT` in whichever terminal runs it.
+    #[rstest]
+    #[case("CMDER_ROOT", "C:\\cmder")]
+    #[case("ConEmuPID", "12345")]
+    fn windows_terminal_session_wins_over_cmder_and_conemu(#[case] key: &str, #[case] value: &str) {
+        let info = detect_from_env(&env(&[("WT_SESSION", "id"), (key, value)]));
+        assert_eq!(info.kind, TerminalKind::WindowsTerminal);
+    }
+
     #[rstest]
     #[case("TMUX", Some("tmux"), "3.6a", Some("3.6a"))]
     #[case("TMUX", Some("tmux"), "", None)]
@@ -720,11 +801,13 @@ mod tests {
             allow_commands: true,
             ..DetectOptions::default()
         };
-        let info = detect_with_runner(
-            &env(&[("TMUX", "socket"), ("TERM", "screen-256color")]),
-            options,
-            &runner,
-        );
+        // A live client's terminal also outranks a `WT_SESSION` kept from the tmux server's launch.
+        let snapshot = env(&[
+            ("TMUX", "socket"),
+            ("TERM", "screen-256color"),
+            ("WT_SESSION", "id"),
+        ]);
+        let info = detect_with_runner(&snapshot, options, &runner);
         assert_eq!(info.kind, TerminalKind::Kitty);
         assert_eq!(info.multiplexer.unwrap().version.as_deref(), Some("3.5"));
         assert_eq!(runner.calls.borrow().len(), 3);

@@ -150,8 +150,9 @@ pub enum TerminalKind {
     ///
     /// Markers: `WT_SESSION`, `TERM_PROGRAM=Windows_Terminal` or `WindowsTerminal`.
     /// `WT_SESSION` can be absent when Windows Terminal attaches as the default console host
-    /// after the shell has started. The `TERM_PROGRAM` values are recognized when supplied, but
-    /// Windows Terminal does not inject them in its normal connection path.
+    /// after the shell has started, and terminals launched from a WSL shell can inherit it. The
+    /// `TERM_PROGRAM` values are recognized when supplied, but Windows Terminal does not inject
+    /// them in its normal connection path.
     WindowsTerminal,
     /// xterm terminal emulator. <https://invisible-island.net/xterm/>
     ///
