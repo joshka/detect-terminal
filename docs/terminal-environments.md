@@ -50,6 +50,8 @@ indexed colors. Build 464 is the first reported to work; 470 is the first uncont
 
 ## Other color evidence
 
+- `TERM=xterm` and `TERM=xterm-256color` are not color evidence. Terminals with and without RGB
+  support use them, including Terminal.app on both sides of its cutoff.
 - tmux 3.2 first sets `TERM_PROGRAM=tmux` and its version for panes; 3.6 also
   [sets `COLORTERM=truecolor`][tmux-env]. Local checks of 3.2, 3.3a, 3.4, 3.5a, and 3.8 with
   simulated outer environments passed RGB through for Ghostty and converted it to indexed color for
@@ -173,6 +175,11 @@ decimal process ID. The fixture selects ConEmu from the process ID. If `CMDER_RO
 an earlier Cmder session, detection selects Cmder first. This is a possible inherited-variable
 outcome, not a live observation.
 
+ConEmu's hook [handles RGB sequences][conemu-rgb], but the window renders them only with its
+TrueColor setting, which is [on by default][conemu-truecolor]. No variable was found that reports
+the setting. `ConEmuANSI` [reports ANSI processing][conemu-ansi] instead, so it is not color
+evidence.
+
 ## Cmder
 
 Its [launcher][cmder-launch] sets `CMDER_ROOT` before starting ConEmu; its [init script][cmder-init]
@@ -271,6 +278,9 @@ every terminal version or launch route configures its environment.
 [foot-default]: https://github.com/r-c-f/foot/blob/1dabc10494ac6626398c99507b791a21b923a616/config.h#L10-L16
 [terminator]: https://github.com/gnome-terminator/terminator/blob/9f2d0b6ccc2c0f9be10ba18f85df90acb413fc39/terminatorlib/terminal.py#L1718-L1730
 [conemu]: https://github.com/ConEmu/ConEmu/blob/c8cebb921e69d26fde43ba0a2af79115d1a07977/src/common/SetEnvVar.cpp#L39-L67
+[conemu-ansi]: https://github.com/ConEmu/ConEmu/blob/c8cebb921e69d26fde43ba0a2af79115d1a07977/src/ConEmuHk/Entry.cpp#L417-L422
+[conemu-rgb]: https://github.com/ConEmu/ConEmu/blob/c8cebb921e69d26fde43ba0a2af79115d1a07977/src/ConEmuHk/Ansi.cpp#L3573-L3602
+[conemu-truecolor]: https://github.com/ConEmu/ConEmu/blob/c8cebb921e69d26fde43ba0a2af79115d1a07977/src/ConEmu/Options.cpp#L548
 [cmder-launch]: https://github.com/cmderdev/cmder/blob/1d6777b5c087c7e31ab9b2a1237276c9fe8a0d3a/launcher/src/CmderLauncher.cpp
 [cmder-init]: https://github.com/cmderdev/cmder/blob/1d6777b5c087c7e31ab9b2a1237276c9fe8a0d3a/vendor/init.bat#L32-L45
 [cmder-wt]: https://github.com/cmderdev/cmder/wiki/Seamless-Windows-Terminal-Integration
