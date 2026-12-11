@@ -263,6 +263,7 @@ fn term_implies_truecolor(info: &TerminalInfo) -> bool {
             | TerminalKind::Kitty
             | TerminalKind::Rex
             | TerminalKind::Rio
+            | TerminalKind::St
             | TerminalKind::WezTerm
     );
     accepts_rgb && info.term.as_deref().and_then(term_kind) == Some(info.kind)
@@ -423,6 +424,8 @@ mod tests {
     #[case("contour")]
     #[case("foot")]
     #[case("foot-extra")]
+    #[case("st")]
+    #[case("st-256color")]
     #[case("wezterm")]
     fn application_term_implies_truecolor(#[case] term: &str) {
         let expected = ColorInfo::from_env(ColorSupport::TrueColor, &["TERM"]);
@@ -452,7 +455,6 @@ mod tests {
     #[case("COLORTERM", "not-truecolor")]
     #[case("TERM", "xterm-256color")]
     #[case("TERM", "xterm-indirect")]
-    #[case("TERM", "st-256color")]
     #[case("TERM", "rxvt-unicode-256color")]
     fn weak_hints_are_unknown(#[case] key: &str, #[case] value: &str) {
         assert_eq!(color(&[(key, value)]), ColorInfo::unknown());

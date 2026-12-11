@@ -152,7 +152,7 @@
 //!    build overrides `COLORTERM`.
 //! 4. mintty, Windows Terminal, or iTerm2 reporting version 2 or later, yields `TrueColor`.
 //! 5. `COLORTERM` of `truecolor` or `24bit` yields `TrueColor`.
-//! 6. `TERM` naming Alacritty, Contour, foot, Ghostty, Kitty, Rex, Rio, or WezTerm yields
+//! 6. `TERM` naming Alacritty, Contour, foot, Ghostty, Kitty, Rex, Rio, st, or WezTerm yields
 //!    `TrueColor` when that application is also the detected terminal. This covers SSH sessions,
 //!    which usually receive `TERM` but not `COLORTERM`. It does not apply when `TERM` is a shared
 //!    name such as `xterm-256color`, even if another hint identifies the application.
@@ -227,6 +227,12 @@
 //!
 //! A build without foot terminfo can also use `TERM=xterm-256color`. Without another marker, the
 //! result is [`Xterm`](TerminalKind::Xterm), not foot.
+//!
+//! ## st
+//!
+//! `TERM=st` and `TERM=st-256color` yield [`TrueColor`](ColorSupport::TrueColor), which is wrong
+//! for st 0.4.1 (2013) and earlier. Those releases use the same `TERM`, report no version, and can
+//! misread RGB sequences as other text attributes. The rule favors every release since 0.5 (2014).
 //!
 //! ## Tilix
 //!
