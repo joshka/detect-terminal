@@ -69,6 +69,10 @@ cooldown. Cargo uses `increase-if-necessary`: compatible releases update the loc
 requirements change only when they exclude the new release. Review manifest changes for MSRV and
 public API impact.
 
+`.cargo/config.toml` sets the same seven-day wait for Cargo 1.100 and later. To take an urgent fix
+sooner, run
+`CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update <crate> --precise <version>`.
+
 Run `just deny` to check RustSec advisories, licenses (including development dependencies),
 duplicate versions, wildcard requirements, and dependency sources. `deny.toml` permits MIT,
 Apache-2.0, and Unicode-3.0 licenses and crates.io registry dependencies. Findings and warnings fail
