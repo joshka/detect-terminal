@@ -78,10 +78,9 @@ duplicate versions, wildcard requirements, and dependency sources. `deny.toml` p
 Apache-2.0, and Unicode-3.0 licenses and crates.io registry dependencies. Findings and warnings fail
 CI; exceptions must be narrow and explain why they are acceptable.
 
-Run `just zizmor` for workflow security checks and `just ci-check` for workflow
-syntax. CI runs zizmor with its pedantic rules and a read-only GitHub token for online audits. Local
-runs can use `GH_TOKEN` for the same online coverage; offline-only checks do not establish that
-coverage.
+Run `just zizmor` for workflow security checks and `just ci-check` for workflow syntax. CI runs
+zizmor with its pedantic rules and a read-only GitHub token for online audits. Local runs can use
+`GH_TOKEN` for the same online coverage; offline-only checks do not establish that coverage.
 
 Actions are locked in `.github/workflows/actions.lock`. See
 [GitHub Actions maintenance](docs/github-actions.md) before adding or updating an action, and run
