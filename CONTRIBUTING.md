@@ -64,10 +64,10 @@ well as dedicated documentation work.
 
 ## Dependencies and Releases
 
-Dependabot groups weekly Cargo updates and monthly GitHub Actions updates, with a seven-day
-cooldown. Cargo uses `increase-if-necessary`: compatible releases update the lockfile, and
-requirements change only when they exclude the new release. Review manifest changes for MSRV and
-public API impact.
+Renovate groups compatible Cargo updates and monthly GitHub Actions updates, with a seven-day
+cooldown. Compatible Cargo releases update the lockfile and merge once CI passes. Requirements
+change only when they exclude the new release. Review those manifest changes for MSRV and public API
+impact.
 
 `.cargo/config.toml` sets the same seven-day wait for Cargo 1.100 and later. To take an urgent fix
 sooner, run
@@ -78,7 +78,7 @@ duplicate versions, wildcard requirements, and dependency sources. `deny.toml` p
 Apache-2.0, and Unicode-3.0 licenses and crates.io registry dependencies. Findings and warnings fail
 CI; exceptions must be narrow and explain why they are acceptable.
 
-Run `just zizmor` for workflow and Dependabot security checks and `just ci-check` for workflow
+Run `just zizmor` for workflow security checks and `just ci-check` for workflow
 syntax. CI runs zizmor with its pedantic rules and a read-only GitHub token for online audits. Local
 runs can use `GH_TOKEN` for the same online coverage; offline-only checks do not establish that
 coverage.
