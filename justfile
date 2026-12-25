@@ -60,7 +60,7 @@ package:
 ci-check:
     actionlint
 
-# Audit workflows and Dependabot configuration, including pedantic findings.
+# Audit workflows, including pedantic findings.
 zizmor:
     zizmor --no-progress --strict-collection --persona pedantic .github
 
