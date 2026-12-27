@@ -67,7 +67,7 @@ well as dedicated documentation work.
 Renovate groups compatible Cargo updates and monthly GitHub Actions updates, with a seven-day
 cooldown. Compatible Cargo releases update the lockfile and merge once CI passes. Requirements
 change only when they exclude the new release. Review those manifest changes for MSRV and public API
-impact.
+impact. Compatible Actions updates merge on their own too.
 
 `.cargo/config.toml` sets the same seven-day wait for Cargo 1.100 and later. To take an urgent fix
 sooner, run
