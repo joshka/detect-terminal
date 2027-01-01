@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.2.1](https://github.com/joshka/detect-terminal/compare/v0.2.0...v0.2.1) - 2027-01-01
+
+### Other
+
+- Update Rust crate rstest to 0.29 ([#35](https://github.com/joshka/detect-terminal/pull/35))
+- Infer truecolor from xterm versions ([#29](https://github.com/joshka/detect-terminal/pull/29))
+- update Cargo.lock dependencies
+
 ## [0.2.0](https://github.com/joshka/detect-terminal/compare/v0.1.4...v0.2.0) - 2026-12-11
 
 ### Other
