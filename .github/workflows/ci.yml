@@ -23,9 +23,9 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install nightly --profile minimal --component rustfmt
-      - uses: taiki-e/install-action@v2.90.5
+      - uses: taiki-e/install-action@v2.91.8
         with:
-          tool: just@1.58.0,rumdl@0.2.77
+          tool: just@1.60.0,rumdl@0.4.4
       - run: just fmt-check
 
   test:
@@ -63,9 +63,9 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
       - run: rustup toolchain install nightly --profile minimal
-      - uses: taiki-e/install-action@v2.90.5
+      - uses: taiki-e/install-action@v2.91.8
         with:
-          tool: just@1.58.0
+          tool: just@1.60.0
           fallback: none # Accept only checksummed tools, without an install token.
       - run: cargo install cargo-docs-rs --version 1.0.4 --locked
       - run: just docs docs-private docs-rs package
@@ -78,9 +78,9 @@ jobs:
       - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@v2.90.5
+      - uses: taiki-e/install-action@v2.91.8
         with:
-          tool: just@1.58.0,zizmor@1.32.0,cargo-deny@0.20.2
+          tool: just@1.60.0,zizmor@1.33.1,cargo-deny@0.22.3
           fallback: none # Accept only checksummed tools, without an install token.
       - run: just zizmor
         env:
