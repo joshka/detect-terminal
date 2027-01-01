@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - uses: release-plz/action@v0.5.139
+      - uses: release-plz/action@v0.5.149
         with:
           command: release
         env:
@@ -59,7 +59,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - uses: release-plz/action@v0.5.139
+      - uses: release-plz/action@v0.5.149
         id: release-plz
         with:
           command: release-pr
