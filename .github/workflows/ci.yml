@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install nightly --profile minimal --component rustfmt
-      - uses: taiki-e/install-action@v2.91.8
+      - uses: taiki-e/install-action@v2.91.9
         with:
           tool: just@1.60.0,rumdl@0.4.4
       - run: just fmt-check
@@ -63,7 +63,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
       - run: rustup toolchain install nightly --profile minimal
-      - uses: taiki-e/install-action@v2.91.8
+      - uses: taiki-e/install-action@v2.91.9
         with:
           tool: just@1.60.0
           fallback: none # Accept only checksummed tools, without an install token.
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@v2.91.8
+      - uses: taiki-e/install-action@v2.91.9
         with:
           tool: just@1.60.0,zizmor@1.33.1,cargo-deny@0.22.3
           fallback: none # Accept only checksummed tools, without an install token.
